@@ -1,6 +1,6 @@
 from helpers import *
 from character import Character, CharacterError
-from item import Item
+from item import Item, lookup_item
 from printers import *
 
 #investigate the error that generates when i searched for Gartered hose
@@ -28,26 +28,7 @@ while True:
             except CharacterError as e:
                 print(e)
         case "i":
-            items = Item.search(input("Give me the item name or id:\n"))
-            if items == []:
-                print("no item found")
-            else:
-                print(len(items), "item(s) found")
-                for i in items:
-                    print(i)
-                wants_infobox_switch = input("Do you want to generate an infobox? y/n\n")
-                if wants_infobox_switch == "y" and len(items) == 1:
-                    index = 0
-                    infobox = Infobox.create(items[index])
-                    print(infobox)
-                elif wants_infobox_switch == "y":
-                    print("I found all of these items:")
-                    for i, j in enumerate(items):
-                        print(f"{i+1}: {j.properties["Name"]}")
-                        #print(f"{i+1}: {j.properties["Name"]}")
-                    index = int(input("Which one do you want to generate the infobox for? (number):\n")) - 1
-                    infobox = Infobox.create(items[index])
-                    print(infobox)
+            lookup_item()
         case "e":
             break
         case _:

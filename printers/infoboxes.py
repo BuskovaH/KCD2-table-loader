@@ -103,6 +103,12 @@ class KCD2_item_infobox(Infobox):
         lines.append(f"|defence     = {item.properties["Defense"]}")
         lines.append(f"|charisma    = {item.properties["Charisma"]}")
         lines.append(f"|durability  = {item.properties["MaxStatus"]}")
+        try:
+            lines.append(f"|stab        = {float(item.properties["Attack"])*float(item.properties["AttackModStab"]):.0f}")
+            lines.append(f"|slash       = {float(item.properties["Attack"])*float(item.properties["AttackModSlash"]):.0f}")
+            lines.append(f"|blunt       = {float(item.properties["Attack"])*float(item.properties["AttackModSmash"]):.0f}")
+        except KeyError:
+            pass
         return lines
 
     def body_food(self, item):
@@ -111,7 +117,11 @@ class KCD2_item_infobox(Infobox):
         lines.append(f"|energy      = {item.properties["RefreshBenefit"]}")
         lines.append(f"|health      = {item.properties["HealthBenefit"]}")
         lines.append(f"|alcohol     = {item.properties["AlcoholContent"]}")
-        lines.append(f"|durability  = {int(item.properties["DecayTime"])/24} days")
+        durability = int(item.properties["DecayTime"])/24
+        if durability == 0:
+            lines.append(f"|durability  = infinite")
+        else:
+            lines.append(f"|durability  = {int(durability)} days")
         return lines
     
     def body_clothing(self, item):
@@ -158,8 +168,6 @@ class KCD2_item_infobox(Infobox):
         lines.append(f"|weight      = {item.properties["Weight"]}")
         lines.append(f"|price       = {int(item.properties["Price"])/10}")
         return lines
-
-        # maxStatus = durability
 
         '''
         | name          = 

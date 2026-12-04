@@ -25,7 +25,11 @@ class Item:
     @classmethod
     def load_tables(cls):
         if cls.full_item_table is None:
-            cls.full_item_table = Table().load(ROOT + ITEM)
+            table = Table()
+            for path in ITEM:                       # ITEM is a list of files
+                table.append(ROOT + path)           # their rows are added in list order
+            localization = Localization().load(ROOT + LOCALIZATION_ITEMS)
+            cls.full_item_table = table             # set only once everything has loaded
             cls.localization_table = Localization().load(ROOT + LOCALIZATION_ITEMS)
 
     @classmethod
@@ -44,6 +48,8 @@ class Item:
         self.name = self.localization_table.get(row.get('UIName'), 1, default="Mystery bag")
         self.description = self.localization_table.get(row.get('UIInfo'), 1)
         self.category = row.get('_tag')
+        self.fetch_contents_if_document()  
+        print(self.contents)
 
     @classmethod
     def table_search(cls, query):
@@ -60,8 +66,26 @@ class Item:
                         result.append(row)
         return result
 
+    def fetch_contents_if_document(self):
+        self.contents = ""
+        if "DocumentContent" in self.properties.keys():
+            self.parts = self.properties["DocumentContent"][0]["Parts"].split()
+            for part in self.parts:
+                self.contents += (self.localization_table.get(part,1))
+        newline = ["<paragraph>", "</paragraph>", "<br>", "</br>", "<newpage/>"] 
+        ignored = ["<inc>","</inc>"] #inc je litera, <accent> je červená
+        bold = ["<heading>", "</heading>", "<title>", "</title>", "<accent>", "</accent>"]
+        heading = ["<subtitle>", "</subtitle>"]
+        for i in newline:
+            self.contents = self.contents.replace(i, "\n")
+        for i in ignored:
+            self.contents = self.contents.replace(i, "")
+        for i in bold:
+            self.contents = self.contents.replace(i,"'''")
+        for i in heading:
+            self.contents = self.contents.replace(i, "===")
+        
     def to_dict(self):
-        """The same dictionary `c` used to be."""
         d = {}
         for key in self.FIELDS:
             value = getattr(self, key)
@@ -76,7 +100,32 @@ class Item:
         return "Item(\n" + ",\n".join(parts) + "\n)"
 
     #t = Table().load(ROOT + "Data/Tables.pak/Libs/Tables/Item/item.xml")
-
     #t[0]                      # {'_tag': 'Armor', 'DefenseStab': '2', ..., 'Name': 'Cap01_m04_C'}
     #t.where(_tag="Food")      # every <Food .../> row
     #t.drop(_tag="Armor")      # remove a whole category
+
+def lookup_item():
+    from printers import Infobox
+    """Ask for an item name or id, print what is found and offer an infobox."""
+    items = Item.search(input("Give me the item name or id:\n"))
+    if items == []:
+        print("no item found")
+    else:
+        print(len(items), "item(s) found")
+        for i in items:
+            print(i)
+        wants_infobox_switch = input("Do you want to generate an infobox? y/n\n")
+        if wants_infobox_switch == "y" and len(items) == 1:
+            index = 0
+            infobox = Infobox.create(items[index])
+            print(infobox)
+        elif wants_infobox_switch == "y":
+            print("I found all of these items:")
+            for i, j in enumerate(items):
+                print(f"{i+1}: {j.name} {j.properties["Name"]}")
+            index = int(input("Which one do you want to generate the infobox for? (number):\n")) - 1
+            infobox = Infobox.create(items[index])
+            print(infobox)
+
+if __name__ == "__main__":
+    lookup_item()
