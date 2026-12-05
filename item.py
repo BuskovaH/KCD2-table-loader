@@ -128,4 +128,5 @@ def lookup_item():
             print(infobox)
 
 if __name__ == "__main__":
+    from item import lookup_item
     lookup_item()

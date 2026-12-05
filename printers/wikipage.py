@@ -6,16 +6,17 @@ class Wikipage:
     def __init__(self, thing):
         contents = []
 
-        static_article_head = f"\'\'\'\\{{{{PAGENAME}}}}\'\'\'"
-        static_gallery_head = textwrap.dedent('''\
+        static_gallery = textwrap.dedent('''\
             ==Gallery==
             {{Expand}}
-            <gallery>''')
-        static_gallery_tail = "</gallery>"
+            <gallery>
+            </gallery>''')
+        static_article_tail = textwrap.dedent('''\
+            ==Other languages==
+            {{Localization}}''')
 
-        contents.append(static_article_head)
-        contents.append(static_gallery_head)
-        contents.append(static_gallery_tail)
+        contents.append(static_gallery)
+        contents.append(static_article_tail)
 
         for i in contents:
             print(i)
@@ -38,12 +39,26 @@ class Wikipage:
 class wikipage_character(Wikipage):
     def body(self, character):
         lines = []
+        lines.append(f"\'\'\'\\{{{{PAGENAME}}}}\'\'\' is a minor character in {{KCD2}}.")
+        lines.append(textwrap.dedent('''\
+            ==Biography==
+            {{Expand}}
+            ===Associated quests===
+            {{Expand}}
+            ==Inventory==
+            {{Expand}}
+            '''))
         return(lines)
 
 class wikipage_item(Wikipage):
     def body(self, item):
         lines = []
         return(lines)
+
+class wikipage_general(Wikipage):
+    def body(self, thing):
+        lines = []
+        return(lines)   
 
 if __name__ == "__main__":
     w=Wikipage()

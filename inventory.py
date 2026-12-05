@@ -18,7 +18,9 @@ class Inventory:
             raise InventoryError("no weapons, clothing or pockets reference")
         
         #I'm doing this here instead of inside a method because I don't want to load a single table ten times. That's just wasteful.        
-        self.item_names = Table().load(ROOT + ITEM) #IconId, UIInfo, UIName, Id, Name
+        self.item_names = Table()
+        for path in ITEM:                              
+            self.item_names.append(ROOT + path)
         self.item_localization = Localization().load(ROOT + LOCALIZATION_ITEMS)   #only with uiname. uiinfo > desciption.
         
         self.weapons = self.get_weapons(self.weapons_ref)
@@ -53,13 +55,16 @@ class Inventory:
             refs["pockets"] = inventory["InventoryPresetRef"][0]["Name"]
         except KeyError:
             refs["pockets"] = None
+        refs["health"] = inventory
         try:
-            refs["health"] = float(inventory["InventoryPresetRef"][0]["Health"])
-            refs["healthvar"] = float(inventory["InventoryPresetRef"][0]["HealthVariation"])
+            refs["health"] = inventory["Health"] #[0]["Health"]
+            refs["healthvar"] = inventory["HealthVariation"] #
         except KeyError:
-            refs["health"] = None
-            refs["healthvar"] = None
+            #refs["health"] = None
+            #refs["healthvar"] = None
+            pass
         return refs
+        #some people also have separare items directly listed as PresetItem on the same level as Clothing/Weapon/InventoryPresetRef
 
     def get_name(self, item_id):       
         row = self.item_names.where(Id=item_id)

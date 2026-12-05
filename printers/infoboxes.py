@@ -1,7 +1,7 @@
 from character import Character
 from item import Item
 from helpers import Table
-from config import ROOT, SOCIAL_CLASS, LOCATIONS, COMBAT_LEVEL
+from config import ROOT, SOCIAL_CLASS, LOCATIONS, COMBAT_LEVEL, FOOD_TYPE
 import textwrap
 
 class Infobox:
@@ -96,6 +96,16 @@ class KCD2_character_infobox(Infobox):
 
 class KCD2_item_infobox(Infobox):
     #weapon class hides in... weapon_class.xml. same with weapon_sub_class.
+        
+    def get_foodtype(self, number):
+        foodtype_table = Table().load(ROOT + FOOD_TYPE)
+        foodtype = foodtype_table.search(number)
+        if foodtype[0]["food_type_id"] == "5":
+            return "offal"
+        elif foodtype[0]["food_type_id"] is None:
+            return ""
+        else:
+            return foodtype[0]["food_type_name"]
 
     def body_weapon(self, item):
         lines = []
@@ -152,7 +162,9 @@ class KCD2_item_infobox(Infobox):
         lines.append(f"{{{{KCD2 item infobox")
         lines.append(f"|name        = {item.name}")
         lines.append(f"|image       = {item.properties["IconId"]}_icon.png")
-        lines.append(f"|type        = {item.category}")
+        lines.append(f"|classification = {item.category}")
+        lines.append(f"|type        = {self.get_foodtype(item.properties["Type"])}")
+        lines.append(f"|subtype     = ")
         lines.append(f"|code1       = {item.properties["UIName"]}")
         lines.append(f"|code2       = {item.properties["Id"]}")
         if item.category == "ItemAlias":
