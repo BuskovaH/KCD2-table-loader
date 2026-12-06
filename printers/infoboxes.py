@@ -101,11 +101,13 @@ class KCD2_item_infobox(Infobox):
         foodtype_table = Table().load(ROOT + FOOD_TYPE)
         foodtype = foodtype_table.search(number)
         if foodtype[0]["food_type_id"] == "5":
-            return "offal"
+            return "Offal"
+        elif foodtype[0]["food_type_id"] == "8":
+            return "Baked goods"
         elif foodtype[0]["food_type_id"] is None:
             return ""
         else:
-            return foodtype[0]["food_type_name"]
+            return foodtype[0]["food_type_name"].capitalize()
 
     def body_weapon(self, item):
         lines = []
@@ -127,11 +129,13 @@ class KCD2_item_infobox(Infobox):
         lines.append(f"|energy      = {item.properties["RefreshBenefit"]}")
         lines.append(f"|health      = {item.properties["HealthBenefit"]}")
         lines.append(f"|alcohol     = {item.properties["AlcoholContent"]}")
-        durability = int(item.properties["DecayTime"])/24
+        durability = int(item.properties["DecayTime"])/24 #days
         if durability == 0:
             lines.append(f"|durability  = infinite")
+        elif durability.is_integer():
+            lines.append(f"|durability  = {durability:.0f}")
         else:
-            lines.append(f"|durability  = {int(durability)} days")
+            lines.append(f"|durability  = {durability:.1f}")
         return lines
     
     def body_clothing(self, item):

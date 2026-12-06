@@ -49,7 +49,6 @@ class Item:
         self.description = self.localization_table.get(row.get('UIInfo'), 1)
         self.category = row.get('_tag')
         self.fetch_contents_if_document()  
-        print(self.contents)
 
     @classmethod
     def table_search(cls, query):
