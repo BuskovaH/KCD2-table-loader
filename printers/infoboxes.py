@@ -1,7 +1,7 @@
 from character import Character
 from item import Item
 from helpers import Table
-from config import ROOT, SOCIAL_CLASS, LOCATIONS, COMBAT_LEVEL, FOOD_TYPE
+from config import ROOT, SOCIAL_CLASS, LOCATIONS, COMBAT_LEVEL, FOOD_TYPE, FOOD_SUBTYPE
 import textwrap
 
 class Infobox:
@@ -108,6 +108,14 @@ class KCD2_item_infobox(Infobox):
             return ""
         else:
             return foodtype[0]["food_type_name"].capitalize()
+    
+    def get_foodsubtype(self, number):
+        food_subtype_table = Table().load(ROOT + FOOD_SUBTYPE)
+        food_subtype = food_subtype_table.search(number)
+        if food_subtype[0]["food_subtype_id"] is None:
+            return ""
+        else:
+            return food_subtype[0]["food_subtype_name"].capitalize()
 
     def body_weapon(self, item):
         lines = []
@@ -126,7 +134,10 @@ class KCD2_item_infobox(Infobox):
     def body_food(self, item):
         lines = []
         lines.append(f"|nourishment = {item.properties["NutritionBenefit"]}")
-        lines.append(f"|energy      = {item.properties["RefreshBenefit"]}")
+        try:
+            lines.append(f"|energy      = {item.properties["RefreshBenefit"]}")
+        except KeyError:
+            lines.append(f"|energy      = 0")
         lines.append(f"|health      = {item.properties["HealthBenefit"]}")
         lines.append(f"|alcohol     = {item.properties["AlcoholContent"]}")
         durability = int(item.properties["DecayTime"])/24 #days
@@ -167,10 +178,19 @@ class KCD2_item_infobox(Infobox):
         lines.append(f"|name        = {item.name}")
         lines.append(f"|image       = {item.properties["IconId"]}_icon.png")
         lines.append(f"|classification = {item.category}")
-        lines.append(f"|type        = {self.get_foodtype(item.properties["Type"])}")
-        lines.append(f"|subtype     = ")
-        lines.append(f"|code1       = {item.properties["UIName"]}")
-        lines.append(f"|code2       = {item.properties["Id"]}")
+        if item.category == "Food":
+            try:
+                lines.append(f"|type        = {self.get_foodtype(item.properties["Type"])}")
+            except KeyError:
+                lines.append(f"|type        =")
+            try:
+                lines.append(f"|subtype     = {self.get_foodsubtype(item.properties["SubType"])}")
+            except KeyError:
+                lines.append(f"|subtype     = ")
+        else:
+            lines.append(f"|subtype     = ")
+        lines.append(f"|uid         = {item.properties["Name"]}")
+        lines.append(f"|uuid        = {item.properties["Id"]}")
         if item.category == "ItemAlias":
             item = self.body_alias(self.thing)
             self.thing = item

@@ -106,4 +106,6 @@ def generate_page(kind=None):
 
 
 if __name__ == "__main__":
-    generate_page()
+    while True:
+        generate_page()
+        print("")

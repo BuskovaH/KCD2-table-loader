@@ -1,6 +1,8 @@
 from helpers import Table, Localization
 from config import *
 
+#Saint Sudivoy and the Miracle of the Purse and some other documents are not found when searched by their english name. Why?
+
 class Item:
     """One item: one row of item.xml plus its English name and description.
 
@@ -15,7 +17,7 @@ class Item:
             print(i)
     """
 
-    FIELDS = ("name", "description", "properties")
+    FIELDS = ("name", "description", "properties", "contents")
 
     # The two tables are loaded once, the first time they're needed, and
     # shared by every Item and every search, so 20 hits don't mean 20 loads.
@@ -68,9 +70,12 @@ class Item:
     def fetch_contents_if_document(self):
         self.contents = ""
         if "DocumentContent" in self.properties.keys():
-            self.parts = self.properties["DocumentContent"][0]["Parts"].split()
-            for part in self.parts:
-                self.contents += (self.localization_table.get(part,1))
+            try:
+                self.parts = self.properties["DocumentContent"][0]["Parts"].split()
+                for part in self.parts:
+                    self.contents += (self.localization_table.get(part,1))
+            except KeyError:
+                pass
         newline = ["<paragraph>", "</paragraph>", "<br>", "</br>", "<newpage/>"] 
         ignored = ["<inc>","</inc>"] #inc je litera, <accent> je červená
         bold = ["<heading>", "</heading>", "<title>", "</title>", "<accent>", "</accent>"]
